@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#11141B" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="#171B24" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1A1F29" />
+    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#222936" />
+    <SolidColorBrush x:Key="InputSurfaceBrush" Color="#222936" />
+    <SolidColorBrush x:Key="ChipSurfaceBrush" Color="#2A3240" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#2C3442" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F5F8" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#B6BECC" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#8791A2" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#8FAEFF" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#263A72" />
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#10182D" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#67D19F" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#E2B565" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#FF8D8D" />
+    <SolidColorBrush x:Key="ErrorSurfaceBrush" Color="#402327" />
+    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#7F3B43" />
+</ResourceDictionary>

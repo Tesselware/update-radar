@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+TestResults/
+artifacts/
+
+release/**/*.zip
+release/**/*.exe
+artifacts/**/*.zip
+artifacts/**/*.exe
+
