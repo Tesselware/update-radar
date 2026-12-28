@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tesselware/.github/main/assets/tesselware-mark.svg" width="72" alt="Tesselware" />
+</p>
 # Tesselware Update Radar
 [Product page](https://tesselware.github.io/site/apps/update-radar/) · [Latest release](https://github.com/Tesselware/update-radar/releases/latest) · [Actions](https://github.com/Tesselware/update-radar/actions)
 
