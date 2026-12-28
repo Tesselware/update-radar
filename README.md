@@ -1,4 +1,6 @@
 # Tesselware Update Radar
+[Product page](https://tesselware.github.io/site/apps/update-radar/) · [Latest release](https://github.com/Tesselware/update-radar/releases/latest) · [Actions](https://github.com/Tesselware/update-radar/actions)
+
 
 Нативный Windows 11 MVP для просмотра доступных обновлений приложений через WinGet. Версия 0.1.0.
 
@@ -44,3 +46,4 @@ pwsh -File scripts/build-installer.ps1
 - [Roadmap](roadmap.md)
 - [Privacy note](PRIVACY.md)
 - [License](LICENSE)
+
