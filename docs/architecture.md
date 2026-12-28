@@ -1,8 +1,8 @@
-# Архитектура MVP
+# Архитектура 0.3.0
 
 ## Цель
 
-Tesselware Update Radar. Нативный Windows 11 клиент Tesselware Labs для просмотра доступных обновлений приложений. MVP выполняет безопасное read-only действие. Он запускает `winget upgrade --include-unknown --disable-interactivity`, читает табличный вывод и показывает его в UI. Установка пакетов в MVP отключена.
+Tesselware Update Radar. Нативный Windows 11 клиент Tesselware Labs для поиска и подтверждённой установки обновлений приложений. Проверка запускает read-only команду `winget upgrade --include-unknown --disable-interactivity`. Write-flow выполняется отдельной командой после preview и явного подтверждения.
 
 ## Выбор платформы
 
@@ -17,6 +17,8 @@ src/
     IUpdateScanner.cs         контракт источника
     WingetOutputParser.cs     разбор вывода WinGet
     WingetUpdateScanner.cs    read-only запуск WinGet
+    WingetUpdateInstaller.cs  подтверждённый write-flow WinGet
+    StateStore.cs             JSON persistence и snapshots
     DemoCatalog.cs            локальные данные для первого кадра и offline fallback UI
   Tesselware.UpdateRadar/
     App.xaml                  ресурсы темы и локализации
@@ -38,6 +40,25 @@ tests/
 5. ViewModel обновляет коллекцию, фильтры, счётчики и карточку деталей.
 6. Ошибка источника сохраняет последний видимый набор данных и показывает сообщение в UI.
 
+## Persistence и профили
+
+`JsonStateStore` хранит состояние в `%LOCALAPPDATA%\Tesselware Labs\Update Radar\state.json`. Сохраняются активный профиль, параметры автопроверки, кэш обновлений, история scan и история install jobs. Запись идёт через временный файл, затем выполняется замена целевого файла. Повреждённый JSON перемещается в файл `state.json.corrupt-*`.
+
+Перед установкой создаётся snapshot в `snapshots/`. Snapshot содержит UpdateCandidate и дату создания. Он используется для аудита и истории. WinGet не предоставляет общего rollback API, поэтому snapshot не объявляется механизмом восстановления бинарных файлов.
+
+## Write-flow
+
+`WingetUpdateInstaller` запускает `winget upgrade --id <id> --exact --include-unknown --accept-source-agreements --accept-package-agreements --disable-interactivity`. ID передаётся через `ProcessStartInfo.ArgumentList`. UI показывает preview и получает явное подтверждение через отдельное окно. После подтверждения ViewModel создаёт job, сохраняет snapshot, показывает прогресс и записывает stdout, stderr и exit code.
+
+Отмена вызывает `CancellationToken`, затем выполняется best-effort `Process.Kill(entireProcessTree: true)`. Система не обещает rollback после того, как установщик уже изменил файлы.
+
+## Windows API
+
+- `Process` и WinGet для scan и install.
+- `RegisterHotKey`, `UnregisterHotKey` и `HwndSource.AddHook` для опционального `Ctrl+Alt+U`.
+- `%LOCALAPPDATA%` через `Environment.SpecialFolder.LocalApplicationData`.
+- WPF input bindings для локальных keyboard shortcuts.
+
 ## API и границы
 
 Core содержит только контракт `IUpdateScanner`, модели, парсер и реализацию WinGet. WPF слой не работает с процессами и файловой системой напрямую. Это позволяет подменить WinGet тестовым scanner и добавить будущие источники отдельными адаптерами.
@@ -52,12 +73,13 @@ Task<ScanResult> ScanAsync(CancellationToken cancellationToken = default);
 
 ## Хранение данных
 
-MVP не сохраняет установщики и не меняет системные файлы. Состояние экрана живёт в памяти процесса. Для следующей версии планируется SQLite с таблицами `apps`, `updates`, `sources`, `scan_runs` и `settings`. Миграции должны быть версионированы. Секреты источников, если они появятся, следует хранить в Windows Credential Manager.
+Приложение не сохраняет установщики и не хранит секреты. Профили, кэш, историю и snapshots оно сохраняет локально в JSON. Для следующей версии планируется SQLite с таблицами `apps`, `updates`, `sources`, `scan_runs`, `install_jobs` и `settings`. Миграции должны быть версионированы. Секреты источников, если они появятся, следует хранить в Windows Credential Manager.
 
 ## Ограничения
 
 - Формат вывода WinGet зависит от версии клиента и локали. Парсер покрывает табличный вывод с русским заголовком и использует устойчивое разделение по колонкам.
-- В MVP нет установки, rollback, автоматического расписания и фонового агента.
+- WinGet не предоставляет общий rollback. Snapshot хранит сведения перед установкой и используется для аудита.
+- Автопроверка работает, пока приложение открыто. Фоновый агент остаётся следующим этапом.
 - Точный размер пакета, release notes и требование перезапуска не приходят из базовой таблицы WinGet, поэтому UI оставляет их для следующего API-слоя.
 - Для сборки нужен Windows SDK и .NET 8 SDK. Запуск приложения требует Windows 10 или Windows 11 с доступным `winget.exe`.
 
@@ -66,3 +88,4 @@ MVP не сохраняет установщики и не меняет сист
 - `dotnet build Tesselware.UpdateRadar.sln --configuration Release`
 - `dotnet test Tesselware.UpdateRadar.sln --configuration Release`
 - ручная проверка `winget upgrade --include-unknown --disable-interactivity`
+

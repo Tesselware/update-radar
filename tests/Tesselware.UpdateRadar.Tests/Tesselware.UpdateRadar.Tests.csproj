@@ -11,4 +11,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageReference Include="coverlet.collector" Version="6.0.2" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="..\Fixtures\winget-upgrade-ru.txt" Link="Fixtures\winget-upgrade-ru.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

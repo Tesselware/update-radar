@@ -1,7 +1,7 @@
 #define MyAppName "Tesselware Update Radar"
 #define MyAppPublisher "Tesselware Labs"
 #ifndef AppVersion
-  #define AppVersion "0.1.0"
+  #define AppVersion "0.3.0"
 #endif
 
 [Setup]
@@ -34,5 +34,7 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Run]
 Filename: "{app}\Tesselware.UpdateRadar.exe"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+
 
 

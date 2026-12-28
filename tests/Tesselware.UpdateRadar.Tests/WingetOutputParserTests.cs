@@ -44,4 +44,16 @@ public sealed class WingetOutputParserTests
         Assert.Equal("Unknown", result[0].InstalledVersion);
         Assert.Equal("1.1", result[0].AvailableVersion);
     }
+
+    [Fact]
+    public void ParsesTheRussianFixtureFromDisk()
+    {
+        var fixturePath = Path.Combine(AppContext.BaseDirectory, "Fixtures", "winget-upgrade-ru.txt");
+        var output = File.ReadAllText(fixturePath);
+
+        var result = WingetOutputParser.Parse(output);
+
+        Assert.Equal(3, result.Count);
+        Assert.Equal("CreativeTechnology.OpenAL", result[2].Id);
+    }
 }

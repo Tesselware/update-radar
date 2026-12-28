@@ -1,21 +1,21 @@
 {
   "brand": "Tesselware Labs",
-  "product": "13-update-radar",
-  "version": "0.1.0",
+  "product": "Tesselware Update Radar",
+  "version": "0.3.0",
   "platform": "win-x64",
   "artifacts": [
     {
       "kind": "portable-zip",
-      "path": "release\\Tesselware.UpdateRadar-0.1.0-win-x64.zip",
-      "sha256": "F66802F3A68EB9DF890939027B10DD2A3D8D5CD517DCA7DC96CC3BA31DE106A8",
-      "bytes": 72172777
+      "path": "release\\\\Tesselware.UpdateRadar-0.3.0-win-x64.zip",
+      "sha256": "D02B85FC28F8AEC04C9CD9909C12BAC05D9ED9F56CA6FD10254A0C7255BD1C16",
+      "bytes": 72196556
     },
     {
       "kind": "installer-exe",
-      "path": "release\\installer\\Tesselware.UpdateRadar-0.1.0-Setup.exe",
-      "sha256": "6F6A73A89964F5F459E6E0902AFAE4889F8A67BE57E33DCB1294F970005B8B90",
-      "bytes": 51084523
+      "path": "release\\\\installer\\\\Tesselware.UpdateRadar.Setup.exe",
+      "sha256": "4C1A4E3F9177A1DA24CD931136B21DCF6988B02E20A62BF35286D626EBD020C5",
+      "bytes": 233909368
     }
   ],
-  "generatedAt": "2026-12-26T04:08:58.2866544Z"
+  "generatedAt": "2026-12-28T08:19:54.93021Z"
 }

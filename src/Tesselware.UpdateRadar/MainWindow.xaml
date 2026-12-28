@@ -18,6 +18,11 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
     </Window.Resources>
+    <Window.InputBindings>
+        <KeyBinding Key="R" Modifiers="Control" Command="{Binding ScanCommand}" />
+        <KeyBinding Key="K" Modifiers="Control" Command="{Binding FocusSearchCommand}" />
+        <KeyBinding Key="L" Modifiers="Control" Command="{Binding ToggleThemeCommand}" />
+    </Window.InputBindings>
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236" />
@@ -47,7 +52,7 @@
                     <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="12" Margin="0,0,0,16">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource ReadOnlyMode}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
-                            <TextBlock Text="{DynamicResource ReadOnlyModeHint}" Margin="0,5,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="Установка запускается только после отдельного подтверждения." Margin="0,5,0,0" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </StackPanel>
                     </Border>
                     <Button Style="{StaticResource NavButtonStyle}" Tag="Настройки" Click="Nav_Click" Content="⚙   Настройки" />
@@ -71,7 +76,7 @@
                     <TextBlock Text="{Binding SectionTitle}" FontSize="23" FontWeight="SemiBold" Margin="0,3,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{StaticResource IconButtonStyle}" Content="☼" ToolTip="Переключить тему" Click="Theme_Click" />
+                    <Button Style="{StaticResource IconButtonStyle}" Content="☼" ToolTip="Переключить тему" Command="{Binding ToggleThemeCommand}" />
                     <Button Style="{StaticResource SecondaryButtonStyle}" Margin="10,0,0,0" Content="RU" ToolTip="Язык интерфейса" Click="Language_Click" />
                     <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="16" Padding="10,6" Margin="16,0,0,0">
                         <TextBlock Text="●  WinGet" Foreground="{DynamicResource AccentBrush}" FontSize="12" FontWeight="SemiBold" />
@@ -83,150 +88,147 @@
         <ScrollViewer Grid.Row="1" Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="28,26,28,30">
                 <ProgressBar Height="3" IsIndeterminate="True" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" Foreground="{DynamicResource AccentBrush}" Background="Transparent" Margin="0,0,0,10" />
-                <Border Visibility="{Binding IsSectionPreview, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,11" Margin="0,0,0,18">
-                    <DockPanel>
-                        <TextBlock Text="◌" Foreground="{DynamicResource AccentBrush}" FontSize="16" Margin="0,0,10,0" />
-                        <StackPanel>
-                            <TextBlock Text="{Binding SectionTitle}" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                            <TextBlock Text="{Binding SectionDescription}" Margin="0,3,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
-                        </StackPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Вернуться к обзору" Command="{Binding SelectSectionCommand}" CommandParameter="Обзор" Margin="16,0,0,0" />
-                    </DockPanel>
-                </Border>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource AvailableUpdates}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding AvailableCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
-                            <TextBlock Text="{DynamicResource AvailableUpdatesHint}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource RequiresRestart}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding RequiresRestartCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
-                            <TextBlock Text="{DynamicResource RequiresRestartHint}" Foreground="{DynamicResource WarningBrush}" FontSize="11" />
-                        </StackPanel>
-                    </Border>
-                    <Border Grid.Column="2" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
-                        <StackPanel>
-                            <TextBlock Text="{DynamicResource SourcesOnline}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding SourceCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
-                            <TextBlock Text="{Binding SourceSummary}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" />
-                        </StackPanel>
-                    </Border>
-                    <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Content="↻  Проверить обновления" Command="{Binding ScanCommand}" MinWidth="186" Height="48" VerticalAlignment="Center" />
-                </Grid>
-
-                <Border Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource ErrorSurfaceBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,11" Margin="0,18,0,0">
+                <Border Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource ErrorSurfaceBrush}" BorderBrush="{DynamicResource ErrorBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,11" Margin="0,0,0,18">
                     <DockPanel>
                         <TextBlock Text="!" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,0,10,0" />
                         <TextBlock Text="{Binding ErrorMessage}" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DockPanel>
                 </Border>
 
-                <Grid Margin="0,22,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.7*" />
-                        <ColumnDefinition Width="0.95*" />
-                    </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,18,0">
-                        <DockPanel>
-                            <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
-                                <StackPanel>
-                                    <TextBlock Text="Доступные обновления" FontSize="17" FontWeight="SemiBold" />
-                                    <TextBlock Text="Выберите запись, чтобы посмотреть детали и источник." Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <TextBox Width="170" Height="34" Style="{StaticResource SearchBoxStyle}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Поиск по приложению или идентификатору" />
-                                    <ComboBox Width="130" Height="34" Margin="8,0,0,0" Style="{StaticResource FluentComboBoxStyle}" ItemContainerStyle="{StaticResource FluentComboBoxItemStyle}" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" />
-                                </StackPanel>
-                            </Grid>
-                            <Grid DockPanel.Dock="Top" Margin="12,0,12,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="2.2*" />
-                                    <ColumnDefinition Width="1.2*" />
-                                    <ColumnDefinition Width="1.1*" />
-                                    <ColumnDefinition Width="1.1*" />
-                                    <ColumnDefinition Width="0.8*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="ПРИЛОЖЕНИЕ" Style="{StaticResource TableHeaderStyle}" />
-                                <TextBlock Grid.Column="1" Text="ВЕРСИЯ" Style="{StaticResource TableHeaderStyle}" />
-                                <TextBlock Grid.Column="2" Text="ДОСТУПНА" Style="{StaticResource TableHeaderStyle}" />
-                                <TextBlock Grid.Column="3" Text="ИСТОЧНИК" Style="{StaticResource TableHeaderStyle}" />
-                                <TextBlock Grid.Column="4" Text="ВАЖНОСТЬ" Style="{StaticResource TableHeaderStyle}" />
-                            </Grid>
-                            <ListView ItemsSource="{Binding UpdatesView}" SelectedItem="{Binding SelectedUpdate}" ItemContainerStyle="{StaticResource UpdateListItemStyle}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent">
-                                <ListView.ItemTemplate>
-                                    <DataTemplate>
-                                        <Grid Margin="12,10">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2.2*" />
-                                                <ColumnDefinition Width="1.2*" />
-                                                <ColumnDefinition Width="1.1*" />
-                                                <ColumnDefinition Width="1.1*" />
-                                                <ColumnDefinition Width="0.8*" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Id}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding InstalledVersion}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
-                                            <TextBlock Grid.Column="2" Text="{Binding AvailableVersion}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-                                            <TextBlock Grid.Column="3" Text="{Binding Source}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                            <Border Grid.Column="4" Background="{DynamicResource ChipSurfaceBrush}" CornerRadius="9" Padding="7,3" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding SeverityLabel}" Foreground="{Binding SeverityBrush}" FontSize="11" FontWeight="SemiBold" />
-                                            </Border>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListView.ItemTemplate>
-                            </ListView>
-                        </DockPanel>
-                    </Border>
+                <Grid Visibility="{Binding IsOverviewSection, Converter={StaticResource BoolToVisibility}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource AvailableUpdates}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding AvailableCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBlock Text="готовы к просмотру" Foreground="{DynamicResource SuccessBrush}" FontSize="11" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource RequiresRestart}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding RequiresRestartCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBlock Text="после установки" Foreground="{DynamicResource WarningBrush}" FontSize="11" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource MetricCardStyle}" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource SourcesOnline}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Text="{Binding SourceCount}" FontSize="30" FontWeight="SemiBold" Margin="0,8,0,2" />
+                                <TextBlock Text="{Binding SourceSummary}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" />
+                            </StackPanel>
+                        </Border>
+                        <Button Grid.Column="3" Style="{StaticResource PrimaryButtonStyle}" Content="↻  Проверить обновления" Command="{Binding ScanCommand}" MinWidth="186" Height="48" VerticalAlignment="Center" />
+                    </Grid>
 
-                    <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
-                        <StackPanel>
-                            <TextBlock Text="Детали обновления" FontSize="17" FontWeight="SemiBold" />
-                            <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,16,0,16" />
-                            <TextBlock Text="{Binding SelectedUpdate.Name, TargetNullValue=Выберите обновление}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding SelectedUpdate.Id}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,5,0,18" TextWrapping="Wrap" />
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Текущая версия" Style="{StaticResource DetailLabelStyle}" />
-                                    <TextBlock Text="{Binding SelectedUpdate.InstalledVersion, TargetNullValue=нет}" FontWeight="SemiBold" Margin="0,4,0,16" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="Доступна" Style="{StaticResource DetailLabelStyle}" />
-                                    <TextBlock Text="{Binding SelectedUpdate.AvailableVersion, TargetNullValue=нет}" FontWeight="SemiBold" Margin="0,4,0,16" />
-                                </StackPanel>
-                            </Grid>
-                            <TextBlock Text="Источник" Style="{StaticResource DetailLabelStyle}" />
-                            <TextBlock Text="{Binding SelectedUpdate.Source, TargetNullValue=нет}" Margin="0,4,0,16" />
-                            <TextBlock Text="Заметки к выпуску" Style="{StaticResource DetailLabelStyle}" />
-                            <TextBlock Text="{Binding SelectedUpdate.Notes, TargetNullValue=Подробности появятся после синхронизации источника.}" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
-                            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="11" Margin="0,22,0,0">
-                                <TextBlock Text="Режим просмотра. Установка появится после отдельной проверки безопасного установщика." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource AccentBrush}" />
-                            </Border>
-                        </StackPanel>
-                    </Border>
+                    <Grid Grid.Row="1" Margin="0,22,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.7*" />
+                            <ColumnDefinition Width="0.95*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource SurfaceCardStyle}" Margin="0,0,18,0">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Top" Margin="0,0,0,18">
+                                    <StackPanel>
+                                        <TextBlock Text="Доступные обновления" FontSize="17" FontWeight="SemiBold" />
+                                        <TextBlock Text="Выберите запись, чтобы посмотреть детали и запустить подтверждённую установку." Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBox x:Name="SearchBox" Width="170" Height="34" Style="{StaticResource SearchBoxStyle}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Поиск по приложению или идентификатору" />
+                                        <ComboBox Width="130" Height="34" Margin="8,0,0,0" Style="{StaticResource FluentComboBoxStyle}" ItemContainerStyle="{StaticResource FluentComboBoxItemStyle}" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" />
+                                    </StackPanel>
+                                </Grid>
+                                <Grid DockPanel.Dock="Top" Margin="12,0,12,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2.2*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /></Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="ПРИЛОЖЕНИЕ" Style="{StaticResource TableHeaderStyle}" />
+                                    <TextBlock Grid.Column="1" Text="ВЕРСИЯ" Style="{StaticResource TableHeaderStyle}" />
+                                    <TextBlock Grid.Column="2" Text="ДОСТУПНА" Style="{StaticResource TableHeaderStyle}" />
+                                    <TextBlock Grid.Column="3" Text="ИСТОЧНИК" Style="{StaticResource TableHeaderStyle}" />
+                                    <TextBlock Grid.Column="4" Text="ВАЖНОСТЬ" Style="{StaticResource TableHeaderStyle}" />
+                                </Grid>
+                                <ListView ItemsSource="{Binding UpdatesView}" SelectedItem="{Binding SelectedUpdate}" ItemContainerStyle="{StaticResource UpdateListItemStyle}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" BorderThickness="0" Background="Transparent">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="12,10">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="2.2*" /><ColumnDefinition Width="1.2*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="0.8*" /></Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0"><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding Id}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" /></StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{Binding InstalledVersion}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                <TextBlock Grid.Column="2" Text="{Binding AvailableVersion}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                <TextBlock Grid.Column="3" Text="{Binding Source}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <Border Grid.Column="4" Background="{DynamicResource ChipSurfaceBrush}" CornerRadius="9" Padding="7,3" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Text="{Binding SeverityLabel}" Foreground="{Binding SeverityBrush}" FontSize="11" FontWeight="SemiBold" /></Border>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Column="1" Style="{StaticResource SurfaceCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Детали обновления" FontSize="17" FontWeight="SemiBold" />
+                                <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,16,0,16" />
+                                <TextBlock Text="{Binding SelectedUpdate.Name, TargetNullValue=Выберите обновление}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding SelectedUpdate.Id}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,5,0,18" TextWrapping="Wrap" />
+                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0"><TextBlock Text="Текущая версия" Style="{StaticResource DetailLabelStyle}" /><TextBlock Text="{Binding SelectedUpdate.InstalledVersion, TargetNullValue=нет}" FontWeight="SemiBold" Margin="0,4,0,16" /></StackPanel>
+                                    <StackPanel Grid.Column="1"><TextBlock Text="Доступна" Style="{StaticResource DetailLabelStyle}" /><TextBlock Text="{Binding SelectedUpdate.AvailableVersion, TargetNullValue=нет}" FontWeight="SemiBold" Margin="0,4,0,16" /></StackPanel>
+                                </Grid>
+                                <TextBlock Text="Источник" Style="{StaticResource DetailLabelStyle}" /><TextBlock Text="{Binding SelectedUpdate.Source, TargetNullValue=нет}" Margin="0,4,0,16" />
+                                <TextBlock Text="Заметки к выпуску" Style="{StaticResource DetailLabelStyle}" /><TextBlock Text="{Binding SelectedUpdate.Notes, TargetNullValue=Подробности появятся после синхронизации источника.}" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="11" Margin="0,18,0,14"><TextBlock Text="Перед установкой откроется preview с источником, версиями и требованием подтверждения." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource AccentBrush}" /></Border>
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Установить обновление" Command="{Binding InstallSelectedCommand}" Height="40" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
                 </Grid>
 
+                <Border Visibility="{Binding IsQueueSection, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource SurfaceCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16"><StackPanel><TextBlock Text="Очередь установки" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="Каждая операция имеет локальный snapshot и может быть отменена во время выполнения." Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /></StackPanel><Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Отменить текущую" Command="{Binding CancelInstallCommand}" /></DockPanel>
+                        <Border Visibility="{Binding HasInstallJobs, Converter={StaticResource BoolToVisibility}}"><ListView ItemsSource="{Binding InstallJobs}" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource UpdateListItemStyle}"><ListView.ItemTemplate><DataTemplate><Grid Margin="12,10"><Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="0.7*" /></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" /><TextBlock Text="{Binding Version}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,3,0,0" /></StackPanel><TextBlock Grid.Column="1" Text="{Binding Source}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Grid.Column="2" Text="{Binding StatusLabel}" VerticalAlignment="Center" Foreground="{Binding StatusBrush}" FontWeight="SemiBold" /><TextBlock Grid.Column="3" Text="{Binding CreatedText}" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Grid.Column="4" Text="{Binding ProgressText}" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" /></Grid></DataTemplate></ListView.ItemTemplate></ListView></Border>
+                        <TextBlock Visibility="{Binding IsInstallJobsEmpty, Converter={StaticResource BoolToVisibility}}" Text="Очередь пуста. Выберите обновление и подтвердите preview." Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,0" />
+                        <Border Visibility="{Binding IsInstalling, Converter={StaticResource BoolToVisibility}}" Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="12" Margin="0,16,0,0"><StackPanel><TextBlock Text="{Binding ActiveInstallPhase}" Foreground="{DynamicResource AccentBrush}" /><ProgressBar Value="{Binding ActiveInstallProgress, Mode=OneWay}" Height="6" Margin="0,8,0,0" /></StackPanel></Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Visibility="{Binding IsHistorySection, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource SurfaceCardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16"><StackPanel><TextBlock Text="История операций" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="История хранится локально по активному профилю." Margin="0,5,0,0" Foreground="{DynamicResource TextSecondaryBrush}" /></StackPanel><Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Очистить историю" Command="{Binding ClearHistoryCommand}" /></DockPanel>
+                        <ListView ItemsSource="{Binding HistoryItems}" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource UpdateListItemStyle}"><ListView.ItemTemplate><DataTemplate><Grid Margin="12,10"><Grid.ColumnDefinitions><ColumnDefinition Width="0.7*" /><ColumnDefinition Width="1.8*" /><ColumnDefinition Width="1*" /><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="2.5*" /></Grid.ColumnDefinitions><TextBlock Grid.Column="0" Text="{Binding Kind}" Foreground="{DynamicResource TextMutedBrush}" /><TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="SemiBold" /><TextBlock Grid.Column="2" Text="{Binding Status}" Foreground="{Binding StatusBrush}" FontWeight="SemiBold" /><TextBlock Grid.Column="3" Text="{Binding Timestamp}" Foreground="{DynamicResource TextSecondaryBrush}" /><TextBlock Grid.Column="4" Text="{Binding Details}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" /></Grid></DataTemplate></ListView.ItemTemplate></ListView>
+                        <TextBlock Visibility="{Binding IsHistoryEmpty, Converter={StaticResource BoolToVisibility}}" Text="История пока пуста." Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <Border Visibility="{Binding IsSettingsSection, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource SurfaceCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Настройки приложения" FontSize="18" FontWeight="SemiBold" />
+                        <TextBlock Text="Параметры сохраняются в локальном JSON профиля." Margin="0,5,0,20" Foreground="{DynamicResource TextSecondaryBrush}" />
+                        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.1*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Профиль" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" /><ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource FluentComboBoxStyle}" ItemContainerStyle="{StaticResource FluentComboBoxItemStyle}" ItemsSource="{Binding Profiles}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding SelectedProfileId, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Название профиля" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><TextBox Grid.Row="1" Grid.Column="1" Style="{StaticResource SearchBoxStyle}" Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Тема" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><ComboBox Grid.Row="2" Grid.Column="1" Style="{StaticResource FluentComboBoxStyle}" ItemContainerStyle="{StaticResource FluentComboBoxItemStyle}" ItemsSource="{Binding ThemeChoices}" SelectedItem="{Binding ThemeChoice}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Язык" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><ComboBox Grid.Row="3" Grid.Column="1" Style="{StaticResource FluentComboBoxStyle}" ItemContainerStyle="{StaticResource FluentComboBoxItemStyle}" ItemsSource="{Binding LocaleChoices}" SelectedItem="{Binding LocaleChoice}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Автопроверка" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><CheckBox Grid.Row="4" Grid.Column="1" Content="Проверять при открытом приложении" Foreground="{DynamicResource TextPrimaryBrush}" IsChecked="{Binding AutoScanEnabled}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Интервал, минут" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><TextBox Grid.Row="5" Grid.Column="1" Width="100" HorizontalAlignment="Left" Style="{StaticResource SearchBoxStyle}" Text="{Binding AutoScanMinutes, UpdateSourceTrigger=PropertyChanged}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="6" Grid.Column="0" Text="Горячая клавиша" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Center" Margin="0,14,0,0" /><CheckBox Grid.Row="6" Grid.Column="1" Content="Включить Ctrl+Alt+U для проверки" Foreground="{DynamicResource TextPrimaryBrush}" IsChecked="{Binding GlobalHotkeyEnabled}" Margin="0,14,0,0" />
+                            <TextBlock Grid.Row="7" Grid.Column="0" Text="Локальное состояние" Style="{StaticResource DetailLabelStyle}" VerticalAlignment="Top" Margin="0,18,0,0" /><TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding StatePath}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,18,0,0" />
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,22,0,0"><Button Style="{StaticResource PrimaryButtonStyle}" Content="Сохранить настройки" Command="{Binding SaveSettingsCommand}" /><Button Style="{StaticResource SecondaryButtonStyle}" Content="Создать профиль" Command="{Binding CreateProfileCommand}" Margin="10,0,0,0" /><Button Style="{StaticResource SecondaryButtonStyle}" Content="Удалить профиль" Command="{Binding DeleteProfileCommand}" Margin="10,0,0,0" /></StackPanel>
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="10" Padding="11" Margin="0,20,0,0"><TextBlock Text="Установка создаёт локальный snapshot перед запуском. WinGet не поддерживает общий rollback, поэтому отмена доступна только во время текущего процесса." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource AccentBrush}" /></Border>
+                    </StackPanel>
+                </Border>
+
                 <Border Margin="0,18,0,0" Padding="14,10" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10">
-                    <DockPanel>
-                        <TextBlock Text="●" Foreground="{DynamicResource SuccessBrush}" FontSize="11" Margin="0,0,9,0" />
-                        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding LastScanText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="18,0,0,0" />
-                    </DockPanel>
+                    <DockPanel><TextBlock Text="●" Foreground="{DynamicResource SuccessBrush}" FontSize="11" Margin="0,0,9,0" /><TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /><TextBlock DockPanel.Dock="Right" Text="{Binding LastScanText}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="18,0,0,0" /></DockPanel>
                 </Border>
             </StackPanel>
         </ScrollViewer>

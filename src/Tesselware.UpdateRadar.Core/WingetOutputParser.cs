@@ -1,9 +1,8 @@
 using Tesselware.UpdateRadar.Core.Models;
-using System.Text.RegularExpressions;
 
 namespace Tesselware.UpdateRadar.Core.Parsing;
 
-public static partial class WingetOutputParser
+public static class WingetOutputParser
 {
     public static IReadOnlyList<UpdateCandidate> Parse(string output)
     {
@@ -18,13 +17,13 @@ public static partial class WingetOutputParser
                 continue;
             }
 
-            var match = RowRegex().Match(line);
-            if (!match.Success)
+            var columns = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (columns.Length < 5)
             {
                 continue;
             }
 
-            var name = match.Groups["name"].Value.Trim();
+            var name = string.Join(' ', columns.Take(columns.Length - 4));
             if (name.Contains("Доступны обновления", StringComparison.OrdinalIgnoreCase))
             {
                 continue;
@@ -32,10 +31,10 @@ public static partial class WingetOutputParser
 
             updates.Add(new UpdateCandidate(
                 name,
-                match.Groups["id"].Value,
-                match.Groups["installed"].Value,
-                match.Groups["available"].Value,
-                match.Groups["source"].Value,
+                columns[^4],
+                columns[^3],
+                columns[^2],
+                columns[^1],
                 UpdateSeverity.Medium,
                 RequiresRestart: false,
                 Notes: "Данные получены из WinGet."));
@@ -43,7 +42,4 @@ public static partial class WingetOutputParser
 
         return updates;
     }
-
-    [GeneratedRegex("^\\s*(?<name>.+?)\\s{2,}(?<id>\\S+)\\s+(?<installed>\\S+)\\s+(?<available>\\S+)\\s+(?<source>\\S+)\\s*$", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
-    private static partial Regex RowRegex();
 }

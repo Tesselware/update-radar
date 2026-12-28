@@ -37,10 +37,12 @@ if ($LASTEXITCODE -ne 0) {
 $metadata = [ordered]@{
     product = 'Tesselware Update Radar'
     studio = 'Tesselware Labs'
-    version = '0.1.0'
+    version = '0.3.0'
     runtime = $Runtime
     configuration = $Configuration
     publishedAtUtc = [DateTime]::UtcNow.ToString('O')
 }
 $metadata | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $publishDir 'release-metadata.json')
 Write-Output "Published $project to $publishDir"
+
+

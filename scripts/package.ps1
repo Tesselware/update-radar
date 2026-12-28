@@ -14,8 +14,8 @@ if ($LASTEXITCODE -ne 0) {
 
 $publishDir = Join-Path $root "release\publish\$Runtime"
 $packageRoot = Join-Path $root 'release\package'
-$stage = Join-Path $packageRoot "Tesselware.UpdateRadar-0.1.0-$Runtime"
-$zipPath = Join-Path $root "release\Tesselware.UpdateRadar-0.1.0-$Runtime.zip"
+$stage = Join-Path $packageRoot "Tesselware.UpdateRadar-0.3.0-$Runtime"
+$zipPath = Join-Path $root "release\Tesselware.UpdateRadar-0.3.0-$Runtime.zip"
 
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 Copy-Item -Path (Join-Path $publishDir '*') -Destination $stage -Recurse -Force
@@ -32,3 +32,5 @@ if (Test-Path -LiteralPath $zipPath) {
     $false)
 
 Write-Output "Portable package created at $zipPath"
+
+

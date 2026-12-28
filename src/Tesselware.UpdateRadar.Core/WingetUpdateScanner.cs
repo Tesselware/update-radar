@@ -29,17 +29,20 @@ public sealed class WingetUpdateScanner : IUpdateScanner
             StandardErrorEncoding = Encoding.UTF8
         };
 
+        Process? process = null;
         try
         {
-            using var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
+            process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
             if (!process.Start())
             {
                 return ScanResult.Failed(startedAt, stopwatch.Elapsed, "Не удалось запустить WinGet.");
             }
 
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-            await process.WaitForExitAsync(cancellationToken);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            var outputTask = process.StandardOutput.ReadToEndAsync(timeout.Token);
+            var errorTask = process.StandardError.ReadToEndAsync(timeout.Token);
+            await process.WaitForExitAsync(timeout.Token);
 
             var output = await outputTask;
             var error = await errorTask;
@@ -56,6 +59,12 @@ public sealed class WingetUpdateScanner : IUpdateScanner
 
             return new ScanResult(updates, startedAt, stopwatch.Elapsed, true);
         }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            TryKill(process);
+            stopwatch.Stop();
+            return ScanResult.Failed(startedAt, stopwatch.Elapsed, "WinGet не ответил за 30 секунд.");
+        }
         catch (OperationCanceledException)
         {
             stopwatch.Stop();
@@ -65,6 +74,22 @@ public sealed class WingetUpdateScanner : IUpdateScanner
         {
             stopwatch.Stop();
             return ScanResult.Failed(startedAt, stopwatch.Elapsed, $"WinGet недоступен. {exception.Message}");
+        }
+        finally
+        {
+            process?.Dispose();
+        }
+    }
+
+    private static void TryKill(Process? process)
+    {
+        try
+        {
+            if (process is not null && !process.HasExited) process.Kill(entireProcessTree: true);
+        }
+        catch
+        {
+            // Best-effort cleanup after a timeout.
         }
     }
 }

@@ -8,6 +8,6 @@
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="RequiresRestart">Нужен перезапуск</sys:String>
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="RequiresRestartHint">после установки</sys:String>
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="SourcesOnline">Источники</sys:String>
-    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyMode">Безопасный режим</sys:String>
-    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyModeHint">Приложение только читает данные WinGet.</sys:String>
+    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyMode">Контроль установки</sys:String>
+    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyModeHint">Проверка read-only. Установка только после preview.</sys:String>
 </ResourceDictionary>

@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v8.0": {},
     ".NETCoreApp,Version=v8.0/win-x64": {
-      "Tesselware.UpdateRadar/0.1.0": {
+      "Tesselware.UpdateRadar/0.3.0": {
         "dependencies": {
           "Tesselware.UpdateRadar.Core": "1.0.0",
           "runtimepack.Microsoft.NETCore.App.Runtime.win-x64": "8.0.34",
@@ -973,7 +973,7 @@
     }
   },
   "libraries": {
-    "Tesselware.UpdateRadar/0.1.0": {
+    "Tesselware.UpdateRadar/0.3.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -1,0 +1,36 @@
+<Window x:Class="Tesselware.UpdateRadar.FirstRunWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Добро пожаловать в Tesselware Update Radar"
+        Width="640"
+        Height="520"
+        MinWidth="580"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text">
+    <Border Padding="30" Background="{DynamicResource SurfaceBrush}">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Border Width="44" Height="44" CornerRadius="13" Background="{DynamicResource AccentBrush}"><TextBlock Text="T" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource OnAccentBrush}" /></Border>
+                <StackPanel Margin="13,0,0,0" VerticalAlignment="Center"><TextBlock Text="Tesselware Labs" FontSize="18" FontWeight="SemiBold" /><TextBlock Text="Update Radar 0.3.0" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" /></StackPanel>
+            </StackPanel>
+            <TextBlock Text="Добро пожаловать" FontSize="27" FontWeight="SemiBold" Margin="0,28,0,0" />
+            <TextBlock Text="Radar сначала показывает доступные обновления, затем предлагает отдельный preview перед каждой установкой." Margin="0,8,0,22" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+            <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="12" Padding="15">
+                <StackPanel>
+                    <TextBlock Text="Как это работает" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="1. Проверка читает список WinGet локально." Margin="0,10,0,0" />
+                    <TextBlock Text="2. Установка открывает preview с версиями и источником." Margin="0,6,0,0" />
+                    <TextBlock Text="3. Перед запуском создаётся локальный snapshot." Margin="0,6,0,0" />
+                    <TextBlock Text="4. Отменить можно текущий процесс. Общий rollback WinGet не поддерживает." Margin="0,6,0,0" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <CheckBox x:Name="OpenSettingsCheck" Content="Открыть настройки после запуска" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,20,0,0" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0"><Button Style="{StaticResource PrimaryButtonStyle}" Content="Начать работу" IsDefault="True" Click="Start_Click" MinWidth="130" Height="40" /></StackPanel>
+        </StackPanel>
+    </Border>
+</Window>
+

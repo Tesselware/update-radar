@@ -1,8 +1,9 @@
+using WpfApplication = System.Windows.Application;
 using System.Windows;
 
 namespace Tesselware.UpdateRadar;
 
-public partial class App : Application
+public partial class App : WpfApplication
 {
     public bool IsDarkTheme { get; private set; }
 

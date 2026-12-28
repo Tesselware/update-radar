@@ -8,6 +8,6 @@
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="RequiresRestart">Restart required</sys:String>
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="RequiresRestartHint">after installation</sys:String>
     <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="SourcesOnline">Sources</sys:String>
-    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyMode">Safe mode</sys:String>
-    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyModeHint">The app only reads WinGet data.</sys:String>
+    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyMode">Install control</sys:String>
+    <sys:String xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="ReadOnlyModeHint">Read-only scan. Install only after preview.</sys:String>
 </ResourceDictionary>
